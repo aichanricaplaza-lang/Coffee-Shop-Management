@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+       
+        <aside class="sidebar">
+            <div class="logo">
+                <h2> CoffeeShop</h2>
+                <p>Management System</p>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-section="dashboard">
+                    <span class="icon"></span> Dashboard
+                </button>
+                <button class="nav-btn" data-section="orders">
+                    <span class="icon"></span> Orders
+                </button>
+                <button class="nav-btn" data-section="inventory">
+                    <span class="icon"></span> Inventory
+                </button>
+                <button class="nav-btn" data-section="add-product">
+                    <span class="icon"></span> Add Product
+                </button>
+                <button class="nav-btn" data-section="low-stock">
+                    <span class="icon"></span> Low Stock
+                </button>
+                <button class="nav-btn" data-section="reports">
+                    <span class="icon"></span> Reports
+                </button>
+            </nav>
+        </aside>
+
+        
+        <main class="main-content">
+            
+            <header class="header">
+                <h1>Coffee Shop Management System</h1>
+                <div class="header-actions">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search products...">
+                    <button class="btn btn-export" onclick="exportData()">Export</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">Clear All</button>
+                </div>
+            </header>
+
+            
+            <section id="dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <p id="totalProducts" class="stat-number">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Stock Value</h3>
+                        <p id="totalStockValue" class="stat-number">₱0.00</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Low Stock Items</h3>
+                        <p id="lowStockCount" class="stat-number">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Out of Stock</h3>
+                        <p id="outOfStockCount" class="stat-number">0</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-tables">
+                    <div class="table-section">
+                        <h3> Recent Inventory Overview</h3>
+                        <table id="dashboardTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Stock</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardTableBody">
+                                <tr><td colspan="5" class="no-data">No products yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <section id="orders" class="section">
+                <h2>Order Management System</h2>
+                <div class="orders-container">
+                    <div class="order-creation">
+                        <h3>Create New Order</h3>
+                        <div class="order-form">
+                            <div class="form-group">
+                                <label for="orderCustomerName">Customer Name</label>
+                                <input type="text" id="orderCustomerName" placeholder="Enter customer name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="orderProductSelect">Select Product</label>
+                                <select id="orderProductSelect">
+                                    <option value="">-- Select a product --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="orderQuantity">Quantity</label>
+                                <input type="number" id="orderQuantity" min="1" value="1" placeholder="1">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="orderNotes">Notes (Optional)</label>
+                                <textarea id="orderNotes" placeholder="Add order notes..."></textarea>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="addItemToOrder()">Add to Order</button>
+                        </div>
+
+                        <h4>Order Items</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Subtotal</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderItemsTableBody">
+                                <tr><td colspan="5" class="no-data">No items added yet</td></tr>
+                            </tbody>
+                        </table>
+
+                        <div class="order-summary">
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span id="orderSubtotal">₱0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax (10%):</span>
+                                <span id="orderTax">₱0.00</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total:</span>
+                                <span id="orderTotal">₱0.00</span>
+                            </div>
+                            <div class="order-actions">
+                                <button class="btn btn-primary" onclick="completeOrder()" id="completeOrderBtn" disabled>Complete Order</button>
+                                <button class="btn btn-secondary" onclick="clearOrderForm()">Clear Order</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-history">
+                        <h3>Order History</h3>
+                        <div class="order-filter-bar">
+                            <select id="orderStatusFilter" class="filter-select">
+                                <option value="">All Orders</option>
+                                <option value="completed">Completed</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                            <input type="date" id="orderDateFilter" class="filter-select">
+                        </div>
+                        <table id="orderHistoryTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date & Time</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderHistoryTableBody">
+                                <tr><td colspan="7" class="no-data">No orders yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <section id="inventory" class="section">
+                <h2>Inventory Management</h2>
+                <div class="filter-bar">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Coffee">Coffee</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Food">Food</option>
+                        <option value="Supplies">Supplies</option>
+                    </select>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="in-stock">In Stock</option>
+                        <option value="low-stock">Low Stock</option>
+                        <option value="out-of-stock">Out of Stock</option>
+                    </select>
+                </div>
+
+                <table id="inventoryTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Min. Level</th>
+                            <th>Unit Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <tr><td colspan="7" class="no-data">No products yet. Add a product to get started!</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            
+            <section id="add-product" class="section">
+                <h2>Add New Product</h2>
+                <form id="productForm" class="product-form">
+                    <div class="form-group">
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" required placeholder="e.g., Espresso Beans">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Coffee">Coffee</option>
+                                <option value="Beverages">Beverages</option>
+                                <option value="Food">Food</option>
+                                <option value="Supplies">Supplies</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="unitPrice">Unit Price (₱) *</label>
+                            <input type="number" id="unitPrice" required min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="currentStock">Current Stock *</label>
+                            <input type="number" id="currentStock" required min="0" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="minimumLevel">Minimum Stock Level *</label>
+                            <input type="number" id="minimumLevel" required min="0" placeholder="5">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supplier">Supplier Name</label>
+                        <input type="text" id="supplier" placeholder="e.g., Coffee Beans Inc.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" placeholder="Add product details..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">➕ Add Product</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </section>
+
+            
+            <section id="low-stock" class="section">
+                <h2>Low Stock & Out of Stock Items</h2>
+                
+                <div class="low-stock-container">
+                    <div class="alert-section">
+                        <h3> Low Stock Items</h3>
+                        <table id="lowStockTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Current Stock</th>
+                                    <th>Minimum Level</th>
+                                    <th>Shortage</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lowStockTableBody">
+                                <tr><td colspan="5" class="no-data">No low stock items</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert-section">
+                        <h3> Out of Stock Items</h3>
+                        <table id="outOfStockTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Unit Price</th>
+                                    <th>Minimum Level</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outOfStockTableBody">
+                                <tr><td colspan="5" class="no-data">No out of stock items</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <section id="reports" class="section">
+                <h2>Reports & Analytics</h2>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Inventory Summary</h3>
+                        <table class="report-table">
+                            <tr>
+                                <td>Total Products:</td>
+                                <td id="reportTotalProducts">0</td>
+                            </tr>
+                            <tr>
+                                <td>In Stock:</td>
+                                <td id="reportInStock">0</td>
+                            </tr>
+                            <tr>
+                                <td>Low Stock:</td>
+                                <td id="reportLowStock">0</td>
+                            </tr>
+                            <tr>
+                                <td>Out of Stock:</td>
+                                <td id="reportOutOfStock">0</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Stock Value Analysis</h3>
+                        <table class="report-table">
+                            <tr>
+                                <td>Total Stock Value:</td>
+                                <td id="reportTotalValue">₱0.00</td>
+                            </tr>
+                            <tr>
+                                <td>Average Product Value:</td>
+                                <td id="reportAvgValue">₱0.00</td>
+                            </tr>
+                            <tr>
+                                <td>Highest Value Item:</td>
+                                <td id="reportHighestItem">-</td>
+                            </tr>
+                            <tr>
+                                <td>Stock Turnover Rate:</td>
+                                <td id="reportTurnover">-</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Category Breakdown</h3>
+                        <div id="categoryBreakdown" class="category-list">
+                            <p class="no-data">No data yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Edit Product</h2>
+            <form id="editProductForm" class="product-form">
+                <input type="hidden" id="editProductId">
+                
+                <div class="form-group">
+                    <label for="editProductName">Product Name *</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editCategory">Category *</label>
+                        <select id="editCategory" required>
+                            <option value="Coffee">Coffee</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Food">Food</option>
+                            <option value="Supplies">Supplies</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editUnitPrice">Unit Price (₱) *</label>
+                        <input type="number" id="editUnitPrice" required min="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editCurrentStock">Current Stock *</label>
+                        <input type="number" id="editCurrentStock" required min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editMinimumLevel">Minimum Stock Level *</label>
+                        <input type="number" id="editMinimumLevel" required min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editSupplier">Supplier Name</label>
+                    <input type="text" id="editSupplier">
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea id="editDescription"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"> Update Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="stockUpdateModal" class="modal">
+        <div class="modal-content modal-small">
+            <span class="close" onclick="closeStockModal()">&times;</span>
+            <h2>Update Stock</h2>
+            <form id="stockUpdateForm">
+                <input type="hidden" id="stockProductId">
+                <div class="form-group">
+                    <label for="stockQuantity">New Stock Quantity</label>
+                    <input type="number" id="stockQuantity" required min="0">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update Stock</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeStockModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
